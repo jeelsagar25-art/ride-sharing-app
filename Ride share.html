@@ -1,0 +1,361 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Ride Sharing App</title>
+<style>
+  body {
+    font-family: "Segoe UI", sans-serif;
+    margin: 0;
+    padding: 0;
+    min-height: 100vh;
+    color: #FFFFFF;
+    overflow-x: hidden;
+    position: relative;
+    background: url('https://images.unsplash.com/photo-1616932522125-18b3e646f12b?auto=format&fit=crop&w=1350&q=80') no-repeat center center fixed;
+    background-size: cover;
+  }
+
+  #particles {
+    position: fixed; top: 0; left: 0;
+    width: 100%; height: 100%;
+    z-index: -1;
+  }
+
+  header {
+    background: rgba(0,0,0,0.5);
+    color: #FFD700;
+    padding: 20px;
+    text-align: center;
+    border-bottom: 2px solid #FF6B35;
+  }
+  header h1 { margin: 0; font-size: 28px; color: #FFD700; }
+  .steps { margin-top: 10px; font-size: 14px; font-weight: bold; }
+  .steps span { cursor: pointer; padding: 0 5px; text-decoration: underline; color: #FFD700; transition: color 0.3s; }
+  .steps span:hover { color: #FF6B35; }
+
+  .container {
+    max-width: 650px;
+    margin: 30px auto;
+    background: rgba(0,0,0,0.4);
+    padding: 25px;
+    border-radius: 15px;
+    border: 1px solid rgba(255,255,255,0.15);
+    backdrop-filter: blur(6px);
+    box-shadow: 0 8px 25px rgba(0,0,0,0.7);
+    transition: all 0.5s;
+    opacity: 0;
+    transform: translateY(20px);
+    display: none;
+  }
+  .container.show { opacity: 1; transform: translateY(0); display: block; }
+
+  h2, h3 { margin-top: 0; color: #FFD700; }
+  input, select {
+    width: 100%; padding: 12px; margin: 10px 0;
+    border-radius: 10px; border: none; outline: none; font-size: 14px;
+    background: rgba(0,0,0,0.6); color: #E0E0E0;
+  }
+  input::placeholder { color: #BFBFBF; }
+
+  button {
+    width: 100%; padding: 12px; margin-top: 12px;
+    border: none; border-radius: 12px; font-size: 16px; font-weight: bold;
+    background: #FF6B35; color: #FFFFFF; cursor: pointer;
+    transition: all 0.3s; box-shadow: 0 0 10px #FF6B35;
+  }
+  button:hover {
+    background: #FFD700;
+    color: #000;
+    box-shadow: 0 0 20px #FFD700, 0 0 40px #FF6B35;
+    transform: scale(1.05);
+  }
+
+  .match-card {
+    border-radius: 15px;
+    padding: 20px;
+    margin: 15px 0;
+    background: rgba(0,0,0,0.5);
+    border: 1px solid #FFD700;
+    box-shadow: 0 0 15px #FFD700, 0 0 10px #FF6B35;
+    transition: transform 0.3s;
+  }
+  .match-card:hover { transform: scale(1.03); }
+  .match-card h4 { margin: 0 0 10px 0; color: #FFD700; font-size: 16px; }
+  .match-card p { margin: 5px 0; font-size: 14px; color: #E0E0E0; }
+
+  footer {
+    background: rgba(0,0,0,0.5);
+    text-align: center; padding: 15px;
+    font-weight: bold; font-size: 14px; color: #FFD700;
+    border-top: 2px solid #FF6B35;
+  }
+  footer .jeel, footer .rajat { color: #FF6B35; }
+</style>
+</head>
+<body>
+<canvas id="particles"></canvas>
+
+<header>
+  <h1>🚖 Ride Sharing App</h1>
+  <div class="steps">
+    <span onclick="showSection('register')">Register</span> →
+    <span onclick="showSection('login')">Login</span> →
+    <span onclick="showSection('dashboard')">Dashboard</span>
+  </div>
+</header>
+
+<div id="register" class="container show">
+  <h2>Register</h2>
+  <input type="text" id="regName" placeholder="Full Name">
+  <input type="text" id="regPhone" placeholder="Phone Number">
+  <input type="password" id="regPassword" placeholder="Password">
+  <button id="registerBtn" type="button">Register</button>
+  <p id="regMessage"></p>
+</div>
+
+<div id="login" class="container">
+  <h2>Login</h2>
+  <input type="text" id="loginPhone" placeholder="Phone Number">
+  <input type="password" id="loginPassword" placeholder="Password">
+  <button id="loginBtn" type="button">Login</button>
+  <p id="loginMessage"></p>
+</div>
+
+<div id="dashboard" class="container">
+  <h2>Dashboard</h2>
+  <select id="role" onchange="chooseRole()">
+    <option value="">-- Select Role --</option>
+    <option value="seeker">Looking for a Ride</option>
+    <option value="provider">Providing a Ride</option>
+  </select>
+
+  <div id="seekerForm" style="display:none;">
+    <h3>Find a Ride</h3>
+    <input type="text" id="from" placeholder="From">
+    <input type="text" id="to" placeholder="To">
+    <input type="date" id="date">
+    <button id="seekerBtn" type="button">Search</button>
+    <div id="seekerResults"></div>
+  </div>
+
+  <div id="providerForm" style="display:none;">
+    <h3>Offer a Ride</h3>
+    <input type="text" id="car" placeholder="Car Brand/Model">
+    <input type="text" id="fromP" placeholder="From">
+    <input type="text" id="toP" placeholder="To">
+    <input type="date" id="dateP">
+    <input type="number" id="seats" placeholder="Seats Available">
+    <input type="number" id="fare" placeholder="Fare (₹)">
+    <button id="providerBtn" type="button">Submit Ride</button>
+    <div id="providerResults"></div>
+  </div>
+</div>
+
+<footer>
+  Made with ❤️ by <span class="jeel">Jeel</span> & <span class="rajat">Rajat</span>
+</footer>
+
+<script>
+document.addEventListener('DOMContentLoaded', () => {
+  // Data stores
+  let users = [], seekers = [], providers = [], currentUser = null;
+
+  // Elements
+  const regName = document.getElementById('regName');
+  const regPhone = document.getElementById('regPhone');
+  const regPassword = document.getElementById('regPassword');
+  const regMessage = document.getElementById('regMessage');
+  const registerBtn = document.getElementById('registerBtn');
+
+  const loginPhone = document.getElementById('loginPhone');
+  const loginPassword = document.getElementById('loginPassword');
+  const loginMessage = document.getElementById('loginMessage');
+  const loginBtn = document.getElementById('loginBtn');
+
+  const seekerBtn = document.getElementById('seekerBtn');
+  const providerBtn = document.getElementById('providerBtn');
+
+  function showSection(id){
+    if(id==='dashboard' && !currentUser){
+      alert("❌ Please register and login first!");
+      id = 'login';
+    }
+    document.querySelectorAll('.container').forEach(sec=>{
+      sec.classList.remove('show');
+    });
+    const section=document.getElementById(id);
+    if(section) section.classList.add('show');
+  }
+  // expose showSection and chooseRole to global scope for header clicks & onchange attribute
+  window.showSection = showSection;
+
+  // Register handler
+  registerBtn.addEventListener('click', (e) => {
+    e.preventDefault();
+    regMessage.textContent = '';
+    const name = regName.value.trim();
+    const phone = regPhone.value.trim();
+    const pass = regPassword.value.trim();
+
+    console.log("Attempt register", {name, phone});
+    if(!name || !phone || !pass){
+      regMessage.textContent = "❌ Please fill all fields.";
+      return;
+    }
+    if(users.some(u => u.phone === phone)){
+      regMessage.textContent = "⚠️ Phone already registered.";
+      return;
+    }
+    const newUser = { name, phone, pass };
+    users.push(newUser);
+    regMessage.textContent = "✅ Registered successfully! You can login now.";
+    // optional: prefill login
+    loginPhone.value = phone;
+    loginPassword.value = pass;
+    // clear register inputs
+    regName.value = '';
+    regPhone.value = '';
+    regPassword.value = '';
+  });
+
+  // Login handler
+  loginBtn.addEventListener('click', (e) => {
+    e.preventDefault();
+    loginMessage.textContent = '';
+    const phone = loginPhone.value.trim();
+    const pass = loginPassword.value.trim();
+    const user = users.find(u => u.phone === phone && u.pass === pass);
+    console.log("Attempt login", {phone, found: !!user});
+    if(user){
+      currentUser = user;
+      loginMessage.textContent = "✅ Login successful! Redirecting to dashboard...";
+      setTimeout(() => showSection('dashboard'), 700);
+    } else {
+      loginMessage.textContent = "❌ Invalid credentials.";
+    }
+  });
+
+  // Role switching
+  window.chooseRole = function(){
+    document.getElementById("seekerForm").style.display="none";
+    document.getElementById("providerForm").style.display="none";
+    let role=document.getElementById("role").value;
+    if(role==="seeker") document.getElementById("seekerForm").style.display="block";
+    if(role==="provider") document.getElementById("providerForm").style.display="block";
+  }
+
+  // Provider submit
+  providerBtn.addEventListener('click', (e) => {
+    e.preventDefault();
+    const car = document.getElementById('car').value.trim();
+    const from = document.getElementById('fromP').value.trim();
+    const to = document.getElementById('toP').value.trim();
+    const date = document.getElementById('dateP').value;
+    const seats = document.getElementById('seats').value;
+    const fare = document.getElementById('fare').value;
+    if(!car || !from || !to || !date || !seats || !fare){
+      alert("❌ Fill all ride details!");
+      return;
+    }
+    providers.push({ car, from, to, date, seats, fare, owner: currentUser? currentUser.name : 'Unknown' });
+    document.getElementById("providerResults").innerHTML = `<p>✅ Ride submitted!</p>`;
+    // clear inputs
+    document.getElementById('car').value = '';
+    document.getElementById('fromP').value = '';
+    document.getElementById('toP').value = '';
+    document.getElementById('dateP').value = '';
+    document.getElementById('seats').value = '';
+    document.getElementById('fare').value = '';
+  });
+
+  // Seeker search
+  seekerBtn.addEventListener('click', (e) => {
+    e.preventDefault();
+    const from = document.getElementById('from').value.trim();
+    const to = document.getElementById('to').value.trim();
+    const date = document.getElementById('date').value;
+    if(!from || !to || !date){
+      alert("❌ Fill all fields!");
+      return;
+    }
+    seekers.push({ from, to, date, seeker: currentUser? currentUser.name : 'Unknown' });
+    const results = providers.filter(p => p.from === from && p.to === to && p.date === date);
+    let html = '';
+    if(results.length === 0){
+      html = "<p>❌ No rides found.</p>";
+    } else {
+      results.forEach(r => {
+        html += `<div class="match-card">
+          <h4>🚘 ${r.car}</h4>
+          <p><b>From:</b> ${r.from} → <b>To:</b> ${r.to}</p>
+          <p><b>Date:</b> ${r.date}</p>
+          <p><b>Seats:</b> ${r.seats}</p>
+          <p><b>Fare:</b> ₹${r.fare}</p>
+          <p><b>Provider:</b> ${r.owner}</p>
+        </div>`;
+      });
+    }
+    document.getElementById('seekerResults').innerHTML = html;
+    // clear seeker inputs
+    document.getElementById('from').value = '';
+    document.getElementById('to').value = '';
+    document.getElementById('date').value = '';
+  });
+
+  // Background cars animation (unchanged)
+  const canvas = document.getElementById('particles');
+  const ctx = canvas.getContext('2d');
+  function setupCanvas(){
+    canvas.width = window.innerWidth;
+    canvas.height = window.innerHeight;
+  }
+  setupCanvas();
+  const lanes = 4;
+  const lanePositions = [];
+  for(let i=0;i<lanes;i++) lanePositions.push(canvas.width*0.2 + i*canvas.width*0.15);
+  const cars = [];
+  for(let i=0;i<60;i++){
+    cars.push({
+      x: lanePositions[Math.floor(Math.random()*lanes)],
+      y: Math.random()*canvas.height,
+      speed: Math.random()*3+2,
+      width: Math.random()*4+2,
+      height: Math.random()*10+10,
+      color: `rgba(255, ${Math.floor(Math.random()*200+50)}, 0, 0.8)`,
+      trail: []
+    });
+  }
+  function animateCars(){
+    ctx.fillStyle = "rgba(0,0,0,0.2)";
+    ctx.fillRect(0,0,canvas.width,canvas.height);
+    cars.forEach(car=>{
+      car.trail.push({x:car.x, y:car.y});
+      if(car.trail.length>10) car.trail.shift();
+      for(let i=0;i<car.trail.length;i++){
+        const pos = car.trail[i];
+        ctx.fillStyle = `rgba(255, ${Math.floor(Math.random()*200+50)}, 0, ${i/10})`;
+        ctx.fillRect(pos.x, pos.y, car.width, car.height);
+      }
+      ctx.fillStyle = car.color;
+      ctx.shadowColor = car.color;
+      ctx.shadowBlur = 10;
+      ctx.fillRect(car.x, car.y, car.width, car.height);
+      car.y += car.speed;
+      if(car.y>canvas.height){
+        car.y=-20;
+        car.x=lanePositions[Math.floor(Math.random()*lanes)];
+        car.trail=[];
+      }
+    });
+    requestAnimationFrame(animateCars);
+  }
+  animateCars();
+  window.addEventListener('resize', ()=>{
+    setupCanvas();
+  });
+
+}); // DOMContentLoaded end
+</script>
+</body>
+</html>
